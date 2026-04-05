@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>自己紹介カードメーカー</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      font-family: "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+      background: linear-gradient(135deg, #fdf6ff 0%, #fff0f8 50%, #f0f8ff 100%);
+      color: #18181b;
+      min-height: 100vh;
+    }
+
+    /* ===== HEADER ===== */
+    .app-header {
+      background: rgba(255,255,255,0.95);
+      border-bottom: 1px solid rgba(236,72,153,0.15);
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    }
+    .app-title {
+      margin: 0;
+      font-size: clamp(18px, 2.5vw, 26px);
+      font-weight: 700;
+      background: linear-gradient(90deg, #f59e0b 0%, #ec4899 48%, #3b82f6 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .app-subtitle {
+      margin: 3px 0 0;
+      font-size: 12px;
+      color: #71717a;
+    }
+
+    /* ===== LAYOUT: 2-col on wide, 1-col on narrow ===== */
+    .layout {
+      display: grid;
+      grid-template-columns: 420px 1fr;
+      gap: 24px;
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 24px;
+      align-items: start;
+    }
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    /* ===== FORM PANEL ===== */
+    .panel {
+      background: rgba(255,255,255,0.97);
+      border-radius: 20px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.07);
+      overflow: hidden;
+    }
+    .panel-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid #f0f0f0;
+    }
+    .panel-title {
+      margin: 0;
+      font-size: clamp(15px, 2vw, 18px);
+      font-weight: 700;
+      color: #27272a;
+    }
+    .panel-desc {
+      margin: 6px 0 0;
+      font-size: 13px;
+      color: #71717a;
+      line-height: 1.6;
+    }
+    .panel-body { padding: 20px 24px; display: grid; gap: 16px; }
+
+    .field label {
+      display: block;
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 7px;
+      color: #27272a;
+    }
+    input[type="text"], textarea {
+      width: 100%;
+      border: 1.5px solid #e4e4e7;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 15px;
+      font-family: inherit;
+      outline: none;
+      background: #fff;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    input[type="text"]:focus, textarea:focus {
+      border-color: #ec4899;
+      box-shadow: 0 0 0 3px rgba(236,72,153,0.12);
+    }
+    input::placeholder, textarea::placeholder { color: #a1a1aa; }
+    textarea { min-height: 90px; resize: vertical; }
+
+    .upload-label {
+      display: block;
+      border: 2px dashed #d4d4d8;
+      border-radius: 14px;
+      padding: 18px 16px;
+      text-align: center;
+      background: linear-gradient(135deg, #fff7ed 0%, #fdf2f8 50%, #eff6ff 100%);
+      color: #52525b;
+      cursor: pointer;
+      transition: 0.2s ease;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .upload-label:hover {
+      border-color: #c084fc;
+      background: linear-gradient(135deg, #fef3c7 0%, #fce7f3 50%, #dbeafe 100%);
+    }
+    .upload-icon { font-size: 26px; display: block; margin-bottom: 5px; }
+
+    .controls-box {
+      background: #fafafa;
+      border: 1.5px solid #ececec;
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .controls-title {
+      font-size: 14px; font-weight: 700; color: #27272a; margin: 0 0 12px;
+    }
+    .slider-wrap { margin-bottom: 10px; }
+    .slider-head {
+      display: flex; justify-content: space-between;
+      font-size: 13px; color: #52525b; font-weight: 600; margin-bottom: 4px;
+    }
+    input[type="range"] { width: 100%; accent-color: #ec4899; cursor: pointer; }
+
+    .hashtag-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .hashtag-grid input { font-size: 14px; padding: 10px 12px; }
+
+    .btn {
+      border: none; border-radius: 12px;
+      padding: 13px 18px; font-size: 15px; font-weight: 700;
+      font-family: inherit; cursor: pointer; transition: 0.2s ease;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary {
+      color: #fff;
+      background: linear-gradient(90deg, #f59e0b 0%, #ec4899 48%, #3b82f6 100%);
+      box-shadow: 0 6px 16px rgba(236,72,153,0.22);
+      width: 100%;
+    }
+    .btn-sub { color: #27272a; background: #f4f4f5; }
+    .btn-row { display: flex; gap: 8px; }
+    .btn-row .btn-sub { flex: 1; }
+
+    /* ===== STATUS BOX ===== */
+    .status-box {
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 13px;
+      line-height: 1.7;
+      display: none;
+    }
+    .status-box.info  { background: #eff6ff; border: 1.5px solid #bfdbfe; color: #1e40af; display: block; }
+    .status-box.error { background: #fef2f2; border: 1.5px solid #fecaca; color: #991b1b; display: block; }
+
+    /* ===== PREVIEW ===== */
+    .preview-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+    .preview-scaler {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+    }
+    /* Scale the B5 card to fit the available space */
+    .preview-safe {
+      width: 182mm;
+      height: 257mm;
+      overflow: hidden;
+      background: #ffffff;
+      border-radius: 4px;
+      box-shadow: 0 16px 48px rgba(0,0,0,0.14);
+      flex: 0 0 auto;
+      transform-origin: top center;
+    }
+
+    /* ===== CARD INTERNALS ===== */
+    .insta-card {
+      width: 182mm; height: 257mm;
+      background: #fff;
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+    .top-brand {
+      height: 17mm; padding: 0 5mm;
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid #e5e7eb; flex: 0 0 auto; background: #fff;
+    }
+    .brand-left { display: flex; align-items: center; gap: 3mm; }
+    .brand-title {
+      font-size: 7.2mm; line-height: 1;
+      font-family: "Segoe Script", "Bradley Hand", "Hiragino Maru Gothic ProN", cursive;
+      font-weight: 700; color: #222; white-space: nowrap;
+    }
+    .header-icons { display: flex; align-items: center; gap: 3mm; }
+    .profile-row {
+      padding: 4mm 5mm 3mm 5mm;
+      display: flex; align-items: flex-start; justify-content: space-between;
+      gap: 4mm; min-height: 25mm; flex: 0 0 auto; background: #fff;
+    }
+    .profile-left { display: flex; align-items: flex-start; gap: 4mm; min-width: 0; flex: 1 1 auto; overflow: hidden; }
+    .profile-icon {
+      width: 15mm; height: 15mm; border-radius: 9999px;
+      flex: 0 0 auto; overflow: hidden; border: 1px solid #fbcfe8; margin-top: 1mm;
+      display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(135deg, #fde68a 0%, #f9a8d4 48%, #93c5fd 100%);
+    }
+    .profile-icon svg { width: 100%; height: 100%; display: block; }
+    .name-block { min-width: 0; flex: 1 1 auto; overflow: hidden; padding-right: 5mm; padding-top: 1mm; }
+    .display-name {
+      font-size: 18px; line-height: 1.35; font-weight: 700; color: #111827;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 24px;
+    }
+    .display-subname {
+      margin-top: 2mm; font-size: 14px; line-height: 1.35; color: #52525b;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 19px;
+    }
+    .subtle-placeholder { color: #9ca3af !important; }
+    .image-frame {
+      margin: 0 5mm; height: 123mm; overflow: hidden;
+      background: linear-gradient(135deg, #fef3c7 0%, #fce7f3 50%, #dbeafe 100%);
+      border-top: 1px solid #f3f4f6; border-bottom: 1px solid #f3f4f6;
+      flex: 0 0 auto; position: relative;
+    }
+    .image-stage { width: 100%; height: 100%; overflow: hidden; position: relative; }
+    .adjust-image {
+      position: absolute; left: 50%; top: 50%;
+      transform-origin: center center;
+      max-width: none; max-height: none;
+      user-select: none; pointer-events: none; display: none;
+    }
+    .image-placeholder {
+      position: absolute; inset: 0; color: #71717a; text-align: center;
+      font-size: 5.2mm; line-height: 1.8; padding: 0 8mm;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .action-row {
+      padding: 4mm 5mm 2mm 5mm;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 4mm; flex: 0 0 auto; background: #fff;
+    }
+    .action-left { display: flex; align-items: center; gap: 4mm; }
+    .hashtags-row {
+      padding: 2mm 5mm 0 5mm; font-size: 6mm; line-height: 1.7;
+      font-weight: 700; color: #111827; word-break: break-word;
+      white-space: pre-wrap; min-height: 24mm; flex: 0 0 auto;
+    }
+    .caption-row {
+      padding: 1mm 5mm 0 5mm; font-size: 6mm; line-height: 1.7;
+      color: #18181b; word-break: break-word; min-height: 16mm; flex: 0 0 auto;
+    }
+    .hashtags-row.is-empty, .caption-placeholder { color: #9ca3af; }
+    .bottom-nav {
+      height: 14mm; border-top: 1px solid #e5e7eb;
+      display: flex; align-items: center; justify-content: space-around;
+      background: #fff; flex: 0 0 auto; margin-top: auto;
+    }
+
+  </style>
+</head>
+<body>
+<div id="appShell">
+  <header class="app-header">
+    <div>
+      <h1 class="app-title">自己紹介カードメーカー</h1>
+      <p class="app-subtitle">入力するとリアルタイムでプレビューが更新されます</p>
+    </div>
+  </header>
+
+  <div class="layout">
+    <!-- ===== FORM PANEL ===== -->
+    <div class="panel">
+      <div class="panel-header">
+        <p class="panel-title">📝 情報を入力してください</p>
+        <p class="panel-desc">入力した内容が右側のカードに反映されます。</p>
+      </div>
+      <div class="panel-body">
+
+        <div class="field">
+          <label for="nameInput">氏名</label>
+          <input id="nameInput" type="text" placeholder="例）山田 太郎" />
+        </div>
+
+        <div class="field">
+          <label for="subnameInput">ローマ字表記</label>
+          <input id="subnameInput" type="text" placeholder="例）Taro Yamada" />
+        </div>
+
+        <div class="field">
+          <label>好きなものを表す画像（1枚）</label>
+          <label class="upload-label" for="imageInput">
+            <span class="upload-icon">📷</span>
+            タップして画像を選択
+            <input id="imageInput" type="file" accept="image/*" style="display:none" />
+          </label>
+        </div>
+
+        <div class="controls-box">
+          <p class="controls-title">🎛️ 画像の調整</p>
+          <div class="slider-wrap">
+            <div class="slider-head"><span>拡大・縮小</span><span id="scaleValue">100%</span></div>
+            <input id="scaleSlider" type="range" min="50" max="220" value="100" />
+          </div>
+          <div class="slider-wrap">
+            <div class="slider-head"><span>左右移動</span><span id="xValue">0</span></div>
+            <input id="xSlider" type="range" min="-200" max="200" value="0" />
+          </div>
+          <div class="slider-wrap">
+            <div class="slider-head"><span>上下移動</span><span id="yValue">0</span></div>
+            <input id="ySlider" type="range" min="-200" max="200" value="0" />
+          </div>
+          <div class="btn-row">
+            <button id="resetImageBtn" class="btn btn-sub" type="button">リセット</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>ハッシュタグ（10個まで）</label>
+          <div id="hashtagInputs" class="hashtag-grid"></div>
+        </div>
+
+        <div class="field">
+          <label for="commentInput">ひとことコメント</label>
+          <textarea id="commentInput" placeholder="例）よろしくお願いします！"></textarea>
+        </div>
+
+        <div id="statusBox" class="status-box"></div>
+        <button id="pdfBtn" class="btn btn-primary" type="button">📄 PDFをダウンロード</button>
+
+      </div>
+    </div>
+
+    <!-- ===== PREVIEW ===== -->
+    <div class="preview-wrap">
+      <div class="preview-scaler">
+        <div id="previewRoot"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<template id="cardTemplate">
+  <div class="preview-safe">
+    <div class="insta-card">
+      <div class="top-brand">
+        <div class="brand-left">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 7h3l2-2h6l2 2h3v11H4z"/><circle cx="12" cy="13" r="4"/>
+          </svg>
+          <div class="brand-title">3-5 Instagram</div>
+        </div>
+        <div class="header-icons">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 7h6"/>
+          </svg>
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4Z"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="profile-row">
+        <div class="profile-left">
+          <div class="profile-icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="8" r="4" fill="#52525b"></circle>
+              <path d="M4 20c0-4 4-6 8-6s8 2 8 6" fill="#52525b"></path>
+            </svg>
+          </div>
+          <div class="name-block">
+            <div data-role="name" class="display-name subtle-placeholder">氏名</div>
+            <div data-role="subname" class="display-subname subtle-placeholder">Taro Yamada</div>
+          </div>
+        </div>
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" style="color:#a1a1aa">
+          <circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/>
+        </svg>
+      </div>
+
+      <div class="image-frame">
+        <div class="image-stage">
+          <img data-role="image" class="adjust-image" alt="好きなものを表す画像" />
+        </div>
+        <div data-role="placeholder" class="image-placeholder">好きなものを表す画像を<br />アップロード</div>
+      </div>
+
+      <div class="action-row">
+        <div class="action-left">
+          <svg viewBox="0 0 24 24" width="25" height="25" fill="#ec4899" stroke="#ec4899" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 21s-6.716-4.35-9.193-8.073C.91 10.07 2.09 5.5 6.124 4.255 8.627 3.48 10.644 4.24 12 5.713c1.356-1.474 3.373-2.233 5.876-1.458 4.034 1.245 5.214 5.816 3.317 8.672C18.716 16.65 12 21 12 21Z"/>
+          </svg>
+          <svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="#52525b" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 11.5a8.38 8.38 0 0 1-1 4 8.5 8.5 0 0 1-7.5 4.5 8.38 8.38 0 0 1-4-1L3 21l1.5-5.5a8.38 8.38 0 0 1-1-4 8.5 8.5 0 0 1 4.5-7.5 8.38 8.38 0 0 1 4-1h.5A8.48 8.48 0 0 1 21 11.5Z"/>
+          </svg>
+          <svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="#52525b" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4Z"/>
+          </svg>
+        </div>
+        <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="#52525b" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+        </svg>
+      </div>
+
+      <div data-role="hashtags" class="hashtags-row is-empty">#ハッシュタグ</div>
+
+      <div class="caption-row">
+        <span data-role="comment" class="caption-placeholder">ひとことコメント</span>
+      </div>
+
+      <div class="bottom-nav">
+        <svg viewBox="0 0 24 24" width="23" height="23" fill="#18181b" stroke="#18181b" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/>
+        </svg>
+        <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="#52525b" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>
+        </svg>
+        <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="#52525b" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="18" height="18" rx="5"/><path d="M12 8v8M8 12h8"/>
+        </svg>
+        <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="#52525b" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 21s-6.716-4.35-9.193-8.073C.91 10.07 2.09 5.5 6.124 4.255 8.627 3.48 10.644 4.24 12 5.713c1.356-1.474 3.373-2.233 5.876-1.458 4.034 1.245 5.214 5.816 3.317 8.672C18.716 16.65 12 21 12 21Z"/>
+        </svg>
+        <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="#52525b" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+  const HASHTAG_COUNT = 10;
+  const hashtagInputsContainer = document.getElementById("hashtagInputs");
+  const nameInput = document.getElementById("nameInput");
+  const subnameInput = document.getElementById("subnameInput");
+  const imageInput = document.getElementById("imageInput");
+  const commentInput = document.getElementById("commentInput");
+  const previewRoot = document.getElementById("previewRoot");
+  const pdfBtn = document.getElementById("pdfBtn");
+  const statusBox = document.getElementById("statusBox");
+  const cardTemplate = document.getElementById("cardTemplate");
+
+  const scaleSlider = document.getElementById("scaleSlider");
+  const xSlider = document.getElementById("xSlider");
+  const ySlider = document.getElementById("ySlider");
+  const scaleValue = document.getElementById("scaleValue");
+  const xValue = document.getElementById("xValue");
+  const yValue = document.getElementById("yValue");
+  const resetImageBtn = document.getElementById("resetImageBtn");
+
+  let currentImageData = "";
+  let imageState = { scale: 100, x: 0, y: 0 };
+
+  function setStatus(msg, type) {
+    statusBox.textContent = msg;
+    statusBox.className = "status-box " + (type || "");
+  }
+
+  function scalePreview() {
+    const safe = previewRoot.querySelector('.preview-safe');
+    if (!safe) return;
+    const wrap = document.querySelector('.preview-scaler');
+    if (!wrap) return;
+    const available = wrap.clientWidth - 16;
+    const cardPx = 182 * 3.7795;
+    const scale = Math.min(1, available / cardPx);
+    safe.style.transform = `scale(${scale})`;
+    safe.style.marginBottom = `${(257 * 3.7795) * (scale - 1)}px`;
+  }
+
+  function createHashtagInputs() {
+    hashtagInputsContainer.innerHTML = "";
+    for (let i = 0; i < HASHTAG_COUNT; i++) {
+      const input = document.createElement("input");
+      input.type = "text";
+      input.placeholder = `タグ${i + 1}`;
+      hashtagInputsContainer.appendChild(input);
+    }
+  }
+
+  function getHashtags() {
+    return [...hashtagInputsContainer.querySelectorAll("input")]
+      .map(el => el.value.trim()).filter(Boolean)
+      .map(tag => tag.startsWith("#") ? tag : `#${tag}`);
+  }
+
+  function applyImageAdjustments(root) {
+    const img = root.querySelector('[data-role="image"]');
+    const placeholder = root.querySelector('[data-role="placeholder"]');
+    if (!img) return;
+    if (currentImageData) {
+      img.src = currentImageData;
+      img.style.display = "block";
+      img.style.transform = `translate(calc(-50% + ${imageState.x}px), calc(-50% + ${imageState.y}px)) scale(${imageState.scale / 100})`;
+      placeholder.style.display = "none";
+    } else {
+      img.removeAttribute("src");
+      img.style.display = "none";
+      img.style.transform = "";
+      placeholder.style.display = "flex";
+    }
+  }
+
+  function updateSliderLabels() {
+    scaleValue.textContent = `${imageState.scale}%`;
+    xValue.textContent = `${imageState.x}`;
+    yValue.textContent = `${imageState.y}`;
+    scaleSlider.value = imageState.scale;
+    xSlider.value = imageState.x;
+    ySlider.value = imageState.y;
+  }
+
+  function buildCard(target) {
+    const frag = cardTemplate.content.cloneNode(true);
+    const name = nameInput.value.trim();
+    const subname = subnameInput.value.trim();
+    const comment = commentInput.value.trim();
+    const tags = getHashtags();
+
+    const nameEl = frag.querySelector('[data-role="name"]');
+    const subnameEl = frag.querySelector('[data-role="subname"]');
+    const hashtagsEl = frag.querySelector('[data-role="hashtags"]');
+    const commentEl = frag.querySelector('[data-role="comment"]');
+
+    nameEl.textContent = name || "氏名";
+    subnameEl.textContent = subname || "Taro Yamada";
+    commentEl.textContent = comment || "ひとことコメント";
+    hashtagsEl.textContent = tags.length ? tags.join("  ") : "#ハッシュタグ";
+
+    nameEl.classList.toggle("subtle-placeholder", !name);
+    subnameEl.classList.toggle("subtle-placeholder", !subname);
+    commentEl.classList.toggle("caption-placeholder", !comment);
+    hashtagsEl.classList.toggle("is-empty", !tags.length);
+
+    target.innerHTML = "";
+    target.appendChild(frag);
+    applyImageAdjustments(target);
+  }
+
+  function renderAll() {
+    buildCard(previewRoot);
+    updateSliderLabels();
+    scalePreview();
+  }
+
+  // ===== PDF生成（html2canvas → jsPDF）=====
+  async function downloadPDF() {
+    pdfBtn.disabled = true;
+    pdfBtn.textContent = "⏳ PDF作成中...";
+    setStatus("カードをPDF化しています。少しお待ちください...", "info");
+
+    try {
+      // 等倍の一時レンダリング用コンテナを作成
+      const offscreen = document.createElement("div");
+      offscreen.style.cssText = "position:fixed;left:-9999px;top:0;width:182mm;height:257mm;overflow:hidden;background:#fff;z-index:-1;";
+      document.body.appendChild(offscreen);
+      buildCard(offscreen);
+
+      // 画像の読み込みを待つ
+      const img = offscreen.querySelector('[data-role="image"]');
+      if (img && img.src) {
+        await new Promise(resolve => {
+          if (img.complete) resolve();
+          else { img.onload = resolve; img.onerror = resolve; }
+        });
+      }
+
+      const canvas = await html2canvas(offscreen.querySelector('.insta-card'), {
+        scale: 3,           // 高解像度
+        useCORS: true,
+        allowTaint: true,
+        backgroundColor: "#ffffff",
+        logging: false,
+      });
+
+      document.body.removeChild(offscreen);
+
+      const { jsPDF } = window.jspdf;
+      // B5サイズ: 182×257mm
+      const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: [182, 257] });
+      const imgData = canvas.toDataURL("image/jpeg", 0.95);
+      pdf.addImage(imgData, "JPEG", 0, 0, 182, 257);
+
+      const name = nameInput.value.trim() || "自己紹介カード";
+      pdf.save(`${name}_自己紹介カード.pdf`);
+
+      setStatus("✅ PDFのダウンロードが完了しました！", "info");
+    } catch (err) {
+      console.error(err);
+      setStatus("❌ PDF作成に失敗しました。ページを再読み込みして再度お試しください。", "error");
+    } finally {
+      pdfBtn.disabled = false;
+      pdfBtn.textContent = "📄 PDFをダウンロード";
+    }
+  }
+
+  createHashtagInputs();
+  renderAll();
+
+  nameInput.addEventListener("input", renderAll);
+  subnameInput.addEventListener("input", renderAll);
+  commentInput.addEventListener("input", renderAll);
+  hashtagInputsContainer.addEventListener("input", renderAll);
+
+  imageInput.addEventListener("change", e => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => { currentImageData = reader.result; renderAll(); };
+    reader.readAsDataURL(file);
+  });
+
+  scaleSlider.addEventListener("input", () => { imageState.scale = Number(scaleSlider.value); renderAll(); });
+  xSlider.addEventListener("input", () => { imageState.x = Number(xSlider.value); renderAll(); });
+  ySlider.addEventListener("input", () => { imageState.y = Number(ySlider.value); renderAll(); });
+  resetImageBtn.addEventListener("click", () => { imageState = { scale: 100, x: 0, y: 0 }; renderAll(); });
+
+  pdfBtn.addEventListener("click", downloadPDF);
+  window.addEventListener("resize", scalePreview);
+</script>
+</body>
+</html>
